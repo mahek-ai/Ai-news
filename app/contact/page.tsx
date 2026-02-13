@@ -11,9 +11,13 @@ import {
   Snackbar,
   Alert,
   Box,
+  Paper,
+  useTheme,
 } from "@mui/material";
+import SendIcon from '@mui/icons-material/Send';
 
 export default function ContactPage() {
+  const theme = useTheme();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -50,114 +54,97 @@ export default function ContactPage() {
 
   return (
     <Container maxWidth="sm" sx={{ py: 6 }}>
-      <Typography
-        variant="h4"
-        sx={{
-          color: "#c42a49",
-          fontWeight: "bold",
-          mb: 4,
-          textAlign: "center",
+      <Box sx={{ textAlign: "center", mb: 4 }}>
+        <Typography
+          variant="h4"
+          component="h1"
+          sx={{
+            color: theme.palette.primary.main,
+            fontWeight: 700,
+            mb: 2,
+          }}
+        >
+          Contact Us
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          Have a question or feedback? We'd love to hear from you.
+        </Typography>
+      </Box>
+
+      <Paper 
+        elevation={0}
+        sx={{ 
+          p: 4, 
+          border: 1, 
+          borderColor: 'divider',
+          borderRadius: 2,
         }}
       >
-        Contact Us
-      </Typography>
-
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        sx={{ display: "flex", flexDirection: "column", gap: 3 }}
-      >
-        <TextField
-          label="Your Name *"
-          variant="outlined"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          fullWidth
-          slotProps={{
-            input: {
-              sx: {
-                backgroundColor: "#1b1b1b",
-                color: "#fff",
-                borderRadius: 1,
-                px: 1.5,
-                py: 1,
-              },
-            },
-            inputLabel: {
-              sx: {
-                color: "#b3b3b3",
-              },
-            },
-          }}
-        />
-
-        <TextField
-          label="Your Email *"
-          type="email"
-          variant="outlined"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          fullWidth
-          slotProps={{
-            input: {
-              sx: {
-                backgroundColor: "#1b1b1b",
-                color: "#fff",
-                borderRadius: 1,
-                px: 1.5,
-                py: 1,
-              },
-            },
-            inputLabel: { sx: { color: "#b3b3b3" } },
-          }}
-        />
-
-        <TextField
-          label="Message *"
-          variant="outlined"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          required
-          fullWidth
-          multiline
-          rows={6}
-          slotProps={{
-            input: {
-              sx: {
-                backgroundColor: "#1b1b1b",
-                color: "#fff",
-                borderRadius: 1,
-                px: 1.5,
-                py: 1,
-              },
-            },
-            inputLabel: { sx: { color: "#b3b3b3" } },
-          }}
-        />
-
-        <Button
-          type="submit"
-          disabled={isLoading}
-          sx={{ py: 1.5, backgroundColor: "#c42a49", color: "white" }}
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{ display: "flex", flexDirection: "column", gap: 3 }}
         >
-          {isLoading ? (
-            <CircularProgress size={24} sx={{ color: "#fff" }} />
-          ) : (
-            "SEND MESSAGE"
-          )}
-        </Button>
-      </Box>
+          <TextField
+            label="Your Name"
+            variant="outlined"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            fullWidth
+          />
+
+          <TextField
+            label="Your Email"
+            type="email"
+            variant="outlined"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            fullWidth
+          />
+
+          <TextField
+            label="Message"
+            variant="outlined"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            required
+            fullWidth
+            multiline
+            rows={6}
+            placeholder="Tell us what's on your mind..."
+          />
+
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            disabled={isLoading}
+            startIcon={isLoading ? <CircularProgress size={20} /> : <SendIcon />}
+            sx={{ 
+              py: 1.5,
+              fontWeight: 600,
+              textTransform: 'none',
+            }}
+          >
+            {isLoading ? "Sending..." : "Send Message"}
+          </Button>
+        </Box>
+      </Paper>
 
       <Snackbar
         open={showSnackbar}
-        autoHideDuration={3000}
+        autoHideDuration={4000}
         onClose={() => setShowSnackbar(false)}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >
-        <Alert severity="success" sx={{ width: "100%" }}>
-          Message sent! We will get back to you soon.
+        <Alert 
+          severity="success" 
+          sx={{ width: "100%" }}
+          onClose={() => setShowSnackbar(false)}
+        >
+          Message sent successfully! We'll get back to you soon.
         </Alert>
       </Snackbar>
     </Container>

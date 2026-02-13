@@ -1,5 +1,5 @@
-import NewsCardGenerator from "./Components/NewsCardGenerator";
+import HomePage from "./Components/HomePage";
 
 export default function Home() {
-  return <NewsCardGenerator category="general" />;
+  return <HomePage />;
 }

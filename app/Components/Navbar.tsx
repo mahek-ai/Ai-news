@@ -5,7 +5,6 @@ import Image from "next/image";
 import {
   AppBar,
   Toolbar,
-  Typography,
   IconButton,
   Button,
   Box,
@@ -16,21 +15,26 @@ import {
   ListItemButton,
   ListItemText,
   useTheme,
+  Container,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
+import Brightness4Icon from "@mui/icons-material/Brightness4";
+import Brightness7Icon from "@mui/icons-material/Brightness7";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { useThemeMode } from "../theme/ThemeProvider";
 
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const theme = useTheme();
+  const { mode, toggleTheme } = useThemeMode();
   const pathname = usePathname();
 
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const toggleDrawer = () => setDrawerOpen(!drawerOpen);
 
   const navItems = [
-    { label: "General", path: "/general" },
+    { label: "Home", path: "/" },
     { label: "World", path: "/world" },
     { label: "Nation", path: "/nation" },
     { label: "Business", path: "/business" },
@@ -45,101 +49,135 @@ export default function Navbar() {
 
   return (
     <>
-      <AppBar
-        position="sticky"
-        sx={{
-          backgroundColor: "#121212",
-          color: "#fff",
-          boxShadow: "0 2px 10px rgba(0,0,0,0.3)",
-        }}
-      >
-        <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
-          <Box sx={{ display: "flex", alignItems: "center", mb: 2, gap: 1 }}>
-            <Link
-              href="/"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                textDecoration: "none",
-                gap: 8,
-              }}
-            >
-              <Image
-                src={logourl}
-                alt="iNews"
-                width={155}
-                height={155}
+      <AppBar position="sticky" elevation={0}>
+        <Container maxWidth="xl">
+          <Toolbar sx={{ display: "flex", justifyContent: "space-between", py: 1.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <Link
+                href="/"
                 style={{
-                  cursor: "pointer",
-                  marginTop: 20,
+                  display: "flex",
+                  alignItems: "center",
+                  textDecoration: "none",
                 }}
-                priority
-              />
-            </Link>
-          </Box>
-
-          {/* Desktop Menu */}
-          {!isMobile ? (
-            <Box sx={{ display: "flex", gap: 3 }}>
-              {navItems.map((item) => {
-                const isActive = pathname.startsWith(item.path);
-
-                return (
-                  <Button
-                    key={item.label}
-                    href={item.path}
-                    sx={{
-                      color: isActive ? "#c42a49ff" : "#fff",
-                      fontWeight: isActive ? 700 : 500,
-                      borderBottom: isActive
-                        ? "2px solid #c42a49ff"
-                        : "2px solid transparent",
-                      borderRadius: 0,
-                      "&:hover": { color: "#c42a49ff" },
-                    }}
-                  >
-                    {item.label}
-                  </Button>
-                );
-              })}
+              >
+                <Image
+                  src={logourl}
+                  alt="iNews"
+                  width={100}
+                  height={100}
+                  style={{
+                    cursor: "pointer",
+                  }}
+                  priority
+                />
+              </Link>
             </Box>
-          ) : (
-            <IconButton color="inherit" onClick={toggleDrawer}>
-              <MenuIcon />
-            </IconButton>
-          )}
-        </Toolbar>
+
+            {/* Desktop Menu */}
+            {!isMobile ? (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                {navItems.map((item) => {
+                  const isActive = item.path === "/" 
+                    ? pathname === "/" 
+                    : pathname.startsWith(item.path);
+
+                  return (
+                    <Button
+                      key={item.label}
+                      href={item.path}
+                      variant="text"
+                      size="small"
+                      sx={{
+                        minWidth: "auto",
+                        px: 1.5,
+                        py: 0.75,
+                        fontWeight: isActive ? 600 : 500,
+                        fontSize: "0.875rem",
+                        color: isActive ? theme.palette.primary.main : theme.palette.text.primary,
+                        borderBottom: isActive ? `2px solid ${theme.palette.primary.main}` : "2px solid transparent",
+                        borderRadius: 0,
+                        "&:hover": {
+                          backgroundColor: "transparent",
+                          color: theme.palette.primary.main,
+                          borderBottom: `2px solid ${theme.palette.primary.main}`,
+                        }
+                      }}
+                    >
+                      {item.label}
+                    </Button>
+                  );
+                })}
+                <IconButton 
+                  onClick={toggleTheme} 
+                  sx={{ 
+                    ml: 2,
+                    color: theme.palette.text.primary,
+                  }}
+                >
+                  {mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
+                </IconButton>
+              </Box>
+            ) : (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <IconButton 
+                  onClick={toggleTheme}
+                  sx={{ color: theme.palette.text.primary }}
+                >
+                  {mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
+                </IconButton>
+                <IconButton 
+                  onClick={toggleDrawer}
+                  sx={{ color: theme.palette.text.primary }}
+                >
+                  <MenuIcon />
+                </IconButton>
+              </Box>
+            )}
+          </Toolbar>
+        </Container>
       </AppBar>
 
       <Drawer anchor="right" open={drawerOpen} onClose={toggleDrawer}>
         <Box
           sx={{
-            width: 250,
-            backgroundColor: "#121212",
+            width: 280,
             height: "100%",
-            color: "#fff",
           }}
           role="presentation"
           onClick={toggleDrawer}
         >
+          <Box sx={{ p: 3, borderBottom: 1, borderColor: 'divider' }}>
+            <Image
+              src={logourl}
+              alt="iNews"
+              width={80}
+              height={80}
+            />
+          </Box>
           <List>
             {navItems.map((item) => {
-              const isActive = pathname.startsWith(item.path);
+              const isActive = item.path === "/" 
+                ? pathname === "/" 
+                : pathname.startsWith(item.path);
 
               return (
                 <ListItem key={item.label} disablePadding>
                   <ListItemButton
                     component="a"
                     href={item.path}
+                    selected={isActive}
                     sx={{
-                      backgroundColor: isActive ? "#1e1e1e" : "transparent",
+                      mx: 1,
+                      borderRadius: 1,
+                      mb: 0.5,
                     }}
                   >
                     <ListItemText
                       primary={item.label}
                       sx={{
-                        color: isActive ? "#c42a49ff" : "#fff",
-                        fontWeight: isActive ? 700 : 500,
+                        color: isActive ? theme.palette.primary.main : "inherit",
+                        fontWeight: isActive ? 600 : 400,
                       }}
                     />
                   </ListItemButton>
